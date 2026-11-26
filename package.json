@@ -31,6 +31,7 @@
   "homepage": "https://github.com/kittensgit/playwright-scraper-api#readme",
   "dependencies": {
     "fastify": "^5.12.8",
+    "fastify-type-provider-zod": "^7.0.0",
     "playwright": "^1.65.1",
     "zod": "^4.6.7"
   },
