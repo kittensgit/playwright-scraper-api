@@ -1,10 +1,9 @@
 {
-  // Base config: used by the editor and `npm run typecheck` (covers src + tests).
   "compilerOptions": {
     "target": "ES2023",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2023"],
+    "lib": ["ES2023", "DOM"],
     "types": ["node"],
 
     "strict": true,

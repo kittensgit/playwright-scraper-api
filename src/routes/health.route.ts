@@ -5,13 +5,6 @@ export interface HealthRouteOptions {
   browser: BrowserManager;
 }
 
-/**
- * GET /health — liveness + readiness check.
- *
- * Returns 200 when the service can actually do its job (browser is up),
- * and 503 otherwise, so a load balancer / orchestrator can stop routing
- * traffic to an instance whose browser has crashed.
- */
 export const healthRoute: FastifyPluginAsync<HealthRouteOptions> = async (app, { browser }) => {
   app.get('/health', async (_request, reply) => {
     const browserReady = browser.isReady();

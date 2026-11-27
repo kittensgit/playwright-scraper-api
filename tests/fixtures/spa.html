@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SPA catalog</title>
+  </head>
+  <body>
+    <div id="app"><p class="loading">Loading…</p></div>
+
+    <script>
+      const products = [
+        { title: 'Delta Book', price: '€12.00', stock: 'In stock', href: '/products/delta' },
+        { title: 'Epsilon Book', price: '€3.25', stock: 'Out of stock', href: '/products/epsilon' },
+      ];
+
+      setTimeout(() => {
+        const cards = products
+          .map(
+            (p) => `
+              <li class="product">
+                <h2 class="title">${p.title}</h2>
+                <span class="price">${p.price}</span>
+                <span class="stock">${p.stock}</span>
+                <a class="details" href="${p.href}">Details</a>
+              </li>`,
+          )
+          .join('');
+        document.getElementById('app').innerHTML = `<ul id="catalog">${cards}</ul>`;
+      }, 500);
+    </script>
+  </body>
+</html>

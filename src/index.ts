@@ -1,16 +1,15 @@
 import { buildApp } from './app.js';
 import { BrowserManager } from './browser/browser-manager.js';
 import { loadConfig } from './config.js';
+import { ScrapeService } from './services/scrape.service.js';
 
 const config = loadConfig();
 
-// 1. Start the browser BEFORE accepting traffic: the very first request
-//    should already find a ready browser.
 const browser = new BrowserManager();
 await browser.start();
 
-// 2. Build the HTTP app and start listening.
-const app = buildApp({ browser }, config);
+const scraper = new ScrapeService(browser);
+const app = buildApp({ browser, scraper }, config);
 
 try {
   await app.listen({ port: config.PORT, host: config.HOST });
@@ -20,13 +19,10 @@ try {
   process.exit(1);
 }
 
-// 3. Graceful shutdown.
-//    Order matters: first stop accepting new requests and let in-flight
-//    ones finish (app.close), only then kill the browser they depend on.
 let shuttingDown = false;
 
 async function shutdown(signal: NodeJS.Signals): Promise<void> {
-  if (shuttingDown) return; // second Ctrl+C while closing — ignore
+  if (shuttingDown) return;
   shuttingDown = true;
   app.log.info({ signal }, 'shutting down');
 
