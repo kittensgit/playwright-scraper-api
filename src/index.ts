@@ -20,8 +20,14 @@ const scraper = new ScrapeService({
   cache,
   limiter: new ConcurrencyLimiter(config.MAX_CONCURRENT_PAGES),
   retryAfterSeconds: config.RETRY_AFTER_SECONDS,
+  allowPrivateNetworks: config.ALLOW_PRIVATE_NETWORKS,
 });
+
 const app = buildApp({ browser, scraper }, config);
+
+if (config.ALLOW_PRIVATE_NETWORKS) {
+  app.log.warn('ALLOW_PRIVATE_NETWORKS is enabled: SSRF protection is off');
+}
 
 try {
   await app.listen({ port: config.PORT, host: config.HOST });

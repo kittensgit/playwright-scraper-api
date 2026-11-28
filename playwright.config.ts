@@ -1,5 +1,24 @@
 import { defineConfig } from '@playwright/test';
-import { API_PORT, API_URL, FIXTURES_URL } from './tests/support/ports.js';
+import {
+  API_PORT,
+  API_URL,
+  FIXTURES_URL,
+  GUARDED_API_PORT,
+  GUARDED_API_URL,
+} from './tests/support/ports.js';
+
+const apiServer = (port: number, url: string, allowPrivateNetworks: boolean) => ({
+  command: 'npx tsx src/index.ts',
+  url: `${url}/health`,
+  reuseExistingServer: !process.env.CI,
+  timeout: 30_000,
+  env: {
+    PORT: String(port),
+    HOST: '127.0.0.1',
+    LOG_LEVEL: 'error',
+    ALLOW_PRIVATE_NETWORKS: String(allowPrivateNetworks),
+  },
+});
 
 export default defineConfig({
   testDir: './tests',
@@ -19,16 +38,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     },
-    {
-      command: 'npx tsx src/index.ts',
-      url: `${API_URL}/health`,
-      reuseExistingServer: !process.env.CI,
-      timeout: 30_000,
-      env: {
-        PORT: String(API_PORT),
-        HOST: '127.0.0.1',
-        LOG_LEVEL: 'warn',
-      },
-    },
+    apiServer(API_PORT, API_URL, true),
+    apiServer(GUARDED_API_PORT, GUARDED_API_URL, false),
   ],
 });

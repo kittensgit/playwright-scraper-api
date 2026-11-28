@@ -6,6 +6,7 @@ import { TooManyRequestsError } from '../errors.js';
 import type { ScrapeRequest, ScrapeResponse } from '../schemas/scrape.schema.js';
 import { normalizeItems } from '../scraper/normalize.js';
 import { scrapePage } from '../scraper/scrape-page.js';
+import { assertPublicUrl } from '../security/network-guard.js';
 import { validateItems } from '../scraper/validate-items.js';
 
 export type CacheStatus = 'HIT' | 'MISS' | 'BYPASS';
@@ -20,6 +21,7 @@ export interface ScrapeServiceDeps {
   cache: TtlCache<ScrapeResponse>;
   limiter: ConcurrencyLimiter;
   retryAfterSeconds: number;
+  allowPrivateNetworks: boolean;
 }
 
 export class ScrapeService {
@@ -57,7 +59,11 @@ export class ScrapeService {
   }
 
   private async runScrape(request: ScrapeRequest): Promise<ScrapeResponse> {
-    const { browser, limiter, retryAfterSeconds } = this.deps;
+    const { browser, limiter, retryAfterSeconds, allowPrivateNetworks } = this.deps;
+
+    if (!allowPrivateNetworks) {
+      await assertPublicUrl(request.url);
+    }
 
     const release = limiter.tryAcquire();
     if (!release) {
@@ -71,7 +77,7 @@ export class ScrapeService {
       const startedAt = performance.now();
       const { fields } = request.items;
 
-      const rawItems = await browser.withPage((page) => scrapePage(page, request));
+      const rawItems = await browser.withPage((page) => scrapePage(page, request, { allowPrivateNetworks }));
       const items = validateItems(normalizeItems(rawItems, fields), rawItems, fields);
 
       return {

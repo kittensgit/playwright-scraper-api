@@ -2,24 +2,49 @@ import { errors, type Page } from 'playwright';
 import { installRequestFilter } from '../browser/request-filter.js';
 import { BadGatewayError, BadRequestError, GatewayTimeoutError } from '../errors.js';
 import type { ScrapeRequest } from '../schemas/scrape.schema.js';
+import { isPublicHost } from '../security/network-guard.js';
 
 export type RawItem = Record<string, string | null>;
+
+export interface ScrapePageOptions {
+  allowPrivateNetworks: boolean;
+}
 
 interface SelectorRef {
   path: string;
   selector: string;
 }
 
-export async function scrapePage(page: Page, request: ScrapeRequest): Promise<RawItem[]> {
+export async function scrapePage(
+  page: Page,
+  request: ScrapeRequest,
+  options: ScrapePageOptions,
+): Promise<RawItem[]> {
   const deadline = Date.now() + request.timeoutMs;
   const remaining = () => Math.max(deadline - Date.now(), 1);
 
   await assertValidSelectors(page, collectSelectors(request));
-  await installRequestFilter(page);
+  await installRequestFilter(page, options);
   await navigate(page, request.url, remaining());
+
+  if (!options.allowPrivateNetworks) {
+    await assertLandedOnPublicHost(page);
+  }
+
   await waitForSelector(page, request.waitFor ?? request.items.selector, remaining());
 
   return extractItems(page, request.items);
+}
+
+async function assertLandedOnPublicHost(page: Page): Promise<void> {
+  const { hostname } = new URL(page.url());
+  const isPublic = await isPublicHost(hostname).catch(() => false);
+
+  if (!isPublic) {
+    throw new BadRequestError('Target page redirected to a private or reserved network address', [
+      { path: 'url', message: `Redirect to "${hostname}" is not allowed` },
+    ]);
+  }
 }
 
 function collectSelectors(request: ScrapeRequest): SelectorRef[] {
