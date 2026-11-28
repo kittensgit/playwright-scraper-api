@@ -3,6 +3,7 @@ import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod
 import type { BrowserManager } from './browser/browser-manager.js';
 import type { Config } from './config.js';
 import { errorHandler } from './error-handler.js';
+import { booksRoute } from './routes/books.route.js';
 import { healthRoute } from './routes/health.route.js';
 import { scrapeRoute } from './routes/scrape.route.js';
 import type { ScrapeService } from './services/scrape.service.js';
@@ -12,7 +13,10 @@ export interface AppDeps {
   scraper: ScrapeService;
 }
 
-export function buildApp(deps: AppDeps, config: Pick<Config, 'LOG_LEVEL'>): FastifyInstance {
+export function buildApp(
+  deps: AppDeps,
+  config: Pick<Config, 'LOG_LEVEL' | 'BOOKS_BASE_URL'>,
+): FastifyInstance {
   const app = Fastify({
     logger: { level: config.LOG_LEVEL },
     bodyLimit: 64 * 1024,
@@ -28,6 +32,7 @@ export function buildApp(deps: AppDeps, config: Pick<Config, 'LOG_LEVEL'>): Fast
 
   app.register(healthRoute, { browser: deps.browser });
   app.register(scrapeRoute, { scraper: deps.scraper });
+  app.register(booksRoute, { scraper: deps.scraper, baseUrl: config.BOOKS_BASE_URL });
 
   return app;
 }

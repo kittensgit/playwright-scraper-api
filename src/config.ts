@@ -11,6 +11,7 @@ const EnvSchema = z.object({
   MAX_CONCURRENT_PAGES: z.coerce.number().int().min(1).max(10).default(2),
   RETRY_AFTER_SECONDS: z.coerce.number().int().min(1).default(5),
   ALLOW_PRIVATE_NETWORKS: z.stringbool().default(false),
+  BOOKS_BASE_URL: z.url({ protocol: /^https?$/ }).default('https://books.toscrape.com'),
 });
 
 export type Config = z.infer<typeof EnvSchema>;

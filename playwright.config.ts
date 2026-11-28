@@ -17,6 +17,7 @@ const apiServer = (port: number, url: string, allowPrivateNetworks: boolean) => 
     HOST: '127.0.0.1',
     LOG_LEVEL: 'error',
     ALLOW_PRIVATE_NETWORKS: String(allowPrivateNetworks),
+    BOOKS_BASE_URL: `${FIXTURES_URL}/books`,
   },
 });
 
