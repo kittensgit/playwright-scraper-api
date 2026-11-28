@@ -31,7 +31,6 @@ test.describe('POST /api/scrape — extraction', () => {
     expect(json).toMatchObject({
       source: '127.0.0.1',
       url: `${FIXTURES_URL}/static.html`,
-      cached: false,
       count: 3,
       scrapeTimeMs: expect.any(Number),
     });

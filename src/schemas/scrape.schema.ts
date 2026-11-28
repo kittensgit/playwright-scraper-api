@@ -69,6 +69,7 @@ export const ScrapeResponseSchema = z.object({
   source: z.string(),
   url: z.string(),
   cached: z.boolean(),
+  scrapedAt: z.string(),
   scrapeTimeMs: z.number(),
   count: z.number(),
   items: z.array(z.record(z.string(), ItemValueSchema)),

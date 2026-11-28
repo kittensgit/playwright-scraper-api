@@ -6,6 +6,8 @@ const EnvSchema = z.object({
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
+  CACHE_TTL_MS: z.coerce.number().int().min(0).default(60_000),
+  CACHE_MAX_ENTRIES: z.coerce.number().int().min(1).default(500),
 });
 
 export type Config = z.infer<typeof EnvSchema>;

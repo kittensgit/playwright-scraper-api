@@ -22,6 +22,10 @@ export function buildApp(deps: AppDeps, config: Pick<Config, 'LOG_LEVEL'>): Fast
   app.setSerializerCompiler(serializerCompiler);
   app.setErrorHandler(errorHandler);
 
+  app.addHook('onSend', async (_request, reply) => {
+    reply.header('Server-Timing', `app;dur=${reply.elapsedTime.toFixed(1)}`);
+  });
+
   app.register(healthRoute, { browser: deps.browser });
   app.register(scrapeRoute, { scraper: deps.scraper });
 

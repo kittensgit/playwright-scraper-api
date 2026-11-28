@@ -1,6 +1,8 @@
 import { buildApp } from './app.js';
 import { BrowserManager } from './browser/browser-manager.js';
+import { TtlCache } from './cache/ttl-cache.js';
 import { loadConfig } from './config.js';
+import type { ScrapeResponse } from './schemas/scrape.schema.js';
 import { ScrapeService } from './services/scrape.service.js';
 
 const config = loadConfig();
@@ -8,7 +10,11 @@ const config = loadConfig();
 const browser = new BrowserManager();
 await browser.start();
 
-const scraper = new ScrapeService(browser);
+const cache = new TtlCache<ScrapeResponse>({
+  ttlMs: config.CACHE_TTL_MS,
+  maxEntries: config.CACHE_MAX_ENTRIES,
+});
+const scraper = new ScrapeService(browser, cache);
 const app = buildApp({ browser, scraper }, config);
 
 try {

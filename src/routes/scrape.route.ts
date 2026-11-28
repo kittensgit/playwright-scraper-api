@@ -10,6 +10,10 @@ export const scrapeRoute: FastifyPluginAsyncZod<ScrapeRouteOptions> = async (app
   app.post(
     '/api/scrape',
     { schema: { body: ScrapeRequestSchema, response: { 200: ScrapeResponseSchema } } },
-    async (request) => scraper.scrape(request.body),
+    async (request, reply) => {
+      const { response, cacheStatus } = await scraper.scrape(request.body);
+      reply.header('X-Cache', cacheStatus);
+      return response;
+    },
   );
 };
