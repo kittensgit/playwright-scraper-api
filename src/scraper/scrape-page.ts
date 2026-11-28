@@ -1,4 +1,5 @@
 import { errors, type Page } from 'playwright';
+import { installRequestFilter } from '../browser/request-filter.js';
 import { BadGatewayError, BadRequestError, GatewayTimeoutError } from '../errors.js';
 import type { ScrapeRequest } from '../schemas/scrape.schema.js';
 
@@ -14,6 +15,7 @@ export async function scrapePage(page: Page, request: ScrapeRequest): Promise<Ra
   const remaining = () => Math.max(deadline - Date.now(), 1);
 
   await assertValidSelectors(page, collectSelectors(request));
+  await installRequestFilter(page);
   await navigate(page, request.url, remaining());
   await waitForSelector(page, request.waitFor ?? request.items.selector, remaining());
 

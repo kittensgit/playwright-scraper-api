@@ -144,6 +144,24 @@ test.describe('POST /api/scrape — typed values and result validation', () => {
   });
 });
 
+test.describe('POST /api/scrape — resource blocking', () => {
+  test('blocks images but still loads stylesheets', async ({ request }) => {
+    const response = await request.post('/api/scrape', {
+      data: {
+        url: `${FIXTURES_URL}/resources.html`,
+        waitFor: 'html[data-css][data-image]',
+        items: {
+          selector: 'html',
+          fields: { image: { attr: 'data-image' }, css: { attr: 'data-css' } },
+        },
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect((await response.json()).items).toEqual([{ image: 'blocked', css: 'loaded' }]);
+  });
+});
+
 test.describe('POST /api/scrape — upstream errors', () => {
   test('returns 504 when the awaited selector never appears', async ({ request }) => {
     const response = await request.post('/api/scrape', {
