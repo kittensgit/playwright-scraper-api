@@ -12,14 +12,17 @@ const contentTypes: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
 };
 
-const server = createServer(async (req, res) => {
-  const { pathname } = new URL(req.url ?? '/', 'http://localhost');
+const DELAYED_PREFIX = '/delayed';
+const MAX_DELAY_MS = 10_000;
 
-  if (pathname === '/slow') {
-    await sleep(5_000);
-    res.writeHead(200, { 'content-type': contentTypes['.html'] });
-    res.end('<!doctype html><title>slow</title>');
-    return;
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  let { pathname } = url;
+
+  if (pathname.startsWith(`${DELAYED_PREFIX}/`)) {
+    const delayMs = Math.min(Number(url.searchParams.get('ms') ?? 1_000), MAX_DELAY_MS);
+    await sleep(delayMs);
+    pathname = pathname.slice(DELAYED_PREFIX.length);
   }
 
   const filePath = resolve(root, `.${pathname}`);

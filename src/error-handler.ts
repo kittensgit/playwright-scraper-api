@@ -20,6 +20,9 @@ export function errorHandler(error: FastifyError, request: FastifyRequest, reply
     if (error.statusCode >= 500) {
       request.log.warn({ err: error }, error.message);
     }
+    if (error.headers) {
+      reply.headers(error.headers);
+    }
     return sendError(reply, error.statusCode, error.message, error.details);
   }
 

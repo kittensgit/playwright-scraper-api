@@ -160,7 +160,7 @@ test.describe('POST /api/scrape — upstream errors', () => {
 
   test('returns 504 when the page does not load in time', async ({ request }) => {
     const response = await request.post('/api/scrape', {
-      data: scrapeBody('/slow', { timeoutMs: 1_000 }),
+      data: scrapeBody('/delayed/static.html?ms=5000', { timeoutMs: 1_000 }),
     });
 
     expect(response.status()).toBe(504);

@@ -1,6 +1,7 @@
 import { buildApp } from './app.js';
 import { BrowserManager } from './browser/browser-manager.js';
 import { TtlCache } from './cache/ttl-cache.js';
+import { ConcurrencyLimiter } from './concurrency/concurrency-limiter.js';
 import { loadConfig } from './config.js';
 import type { ScrapeResponse } from './schemas/scrape.schema.js';
 import { ScrapeService } from './services/scrape.service.js';
@@ -14,7 +15,12 @@ const cache = new TtlCache<ScrapeResponse>({
   ttlMs: config.CACHE_TTL_MS,
   maxEntries: config.CACHE_MAX_ENTRIES,
 });
-const scraper = new ScrapeService(browser, cache);
+const scraper = new ScrapeService({
+  browser,
+  cache,
+  limiter: new ConcurrencyLimiter(config.MAX_CONCURRENT_PAGES),
+  retryAfterSeconds: config.RETRY_AFTER_SECONDS,
+});
 const app = buildApp({ browser, scraper }, config);
 
 try {

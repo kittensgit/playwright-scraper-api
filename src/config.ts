@@ -8,6 +8,8 @@ const EnvSchema = z.object({
     .default('info'),
   CACHE_TTL_MS: z.coerce.number().int().min(0).default(60_000),
   CACHE_MAX_ENTRIES: z.coerce.number().int().min(1).default(500),
+  MAX_CONCURRENT_PAGES: z.coerce.number().int().min(1).max(10).default(2),
+  RETRY_AFTER_SECONDS: z.coerce.number().int().min(1).default(5),
 });
 
 export type Config = z.infer<typeof EnvSchema>;
