@@ -3,9 +3,15 @@ import { FIXTURES_URL } from './support/ports.js';
 
 const productFields = {
   title: { selector: '.title' },
-  price: { selector: '.price' },
+  price: { selector: '.price', optional: true },
   stock: { selector: '.stock' },
   link: { selector: '.details', attr: 'href' },
+};
+
+const typedFields = {
+  title: { selector: '.title' },
+  price: { selector: '.price', type: 'price', optional: true },
+  inStock: { selector: '.stock', type: 'boolean', match: 'In stock' },
 };
 
 function scrapeBody(path: string, overrides: Record<string, unknown> = {}) {
@@ -73,6 +79,69 @@ test.describe('POST /api/scrape — extraction', () => {
     const json = await response.json();
     expect(json.count).toBe(2);
     expect(json.items.map((item: { title: string }) => item.title)).toEqual(['Alpha Book', 'Beta Book']);
+  });
+});
+
+test.describe('POST /api/scrape — typed values and result validation', () => {
+  test('converts prices and booleans', async ({ request }) => {
+    const response = await request.post('/api/scrape', {
+      data: {
+        url: `${FIXTURES_URL}/static.html`,
+        items: { selector: '.product', fields: typedFields },
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect((await response.json()).items).toEqual([
+      { title: 'Alpha Book', price: { amount: 10.5, currency: 'GBP' }, inStock: true },
+      { title: 'Beta Book', price: { amount: 7.99, currency: 'GBP' }, inStock: false },
+      { title: 'Gamma Book', price: null, inStock: true },
+    ]);
+  });
+
+  test('converts values rendered by JavaScript', async ({ request }) => {
+    const response = await request.post('/api/scrape', {
+      data: {
+        url: `${FIXTURES_URL}/spa.html`,
+        items: { selector: '.product', fields: typedFields },
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect((await response.json()).items).toEqual([
+      { title: 'Delta Book', price: { amount: 12, currency: 'EUR' }, inStock: true },
+      { title: 'Epsilon Book', price: { amount: 3.25, currency: 'EUR' }, inStock: false },
+    ]);
+  });
+
+  test('returns 502 when a required field is missing on the page', async ({ request }) => {
+    const response = await request.post('/api/scrape', {
+      data: {
+        url: `${FIXTURES_URL}/static.html`,
+        items: { selector: '.product', fields: { ...typedFields, price: { selector: '.price', type: 'price' } } },
+      },
+    });
+
+    expect(response.status()).toBe(502);
+    expect(await response.json()).toMatchObject({
+      statusCode: 502,
+      message: expect.stringContaining('layout may have changed'),
+      details: [{ path: 'items.2.price', message: 'Required field "price" was not found on the page' }],
+    });
+  });
+
+  test('returns 502 when a value cannot be parsed as the requested type', async ({ request }) => {
+    const response = await request.post('/api/scrape', {
+      data: {
+        url: `${FIXTURES_URL}/static.html`,
+        items: { selector: '.product', limit: 1, fields: { title: { selector: '.title', type: 'number' } } },
+      },
+    });
+
+    expect(response.status()).toBe(502);
+    expect((await response.json()).details).toEqual([
+      { path: 'items.0.title', message: 'Could not parse "Alpha Book" as number' },
+    ]);
   });
 });
 

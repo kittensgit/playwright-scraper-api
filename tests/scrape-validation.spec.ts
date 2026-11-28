@@ -8,7 +8,7 @@ function validBody() {
       selector: '.product',
       fields: {
         title: { selector: '.title' } as Record<string, unknown>,
-        price: { selector: '.price', type: 'price' },
+        price: { selector: '.price', type: 'price', optional: true },
         inStock: { selector: '.stock', type: 'boolean', match: 'In stock' },
       },
     },

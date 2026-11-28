@@ -21,6 +21,7 @@ export const FieldSpecSchema = z
     attr: z.string().trim().min(1).max(100).optional(),
     type: FieldTypeSchema.default('string'),
     match: z.string().min(1).max(200).optional(),
+    optional: z.boolean().default(false),
   })
   .refine((field) => field.match === undefined || field.type === 'boolean', {
     message: '"match" is only allowed for fields with type "boolean"',
@@ -57,6 +58,26 @@ export const ScrapeRequestSchema = z.strictObject({
   fresh: z.boolean().default(false),
 });
 
+export const PriceSchema = z.object({
+  amount: z.number(),
+  currency: z.string().length(3).nullable(),
+});
+
+export const ItemValueSchema = z.union([z.string(), z.number(), z.boolean(), PriceSchema, z.null()]);
+
+export const ScrapeResponseSchema = z.object({
+  source: z.string(),
+  url: z.string(),
+  cached: z.boolean(),
+  scrapeTimeMs: z.number(),
+  count: z.number(),
+  items: z.array(z.record(z.string(), ItemValueSchema)),
+});
+
 export type FieldType = z.infer<typeof FieldTypeSchema>;
 export type FieldSpec = z.infer<typeof FieldSpecSchema>;
 export type ScrapeRequest = z.infer<typeof ScrapeRequestSchema>;
+export type Price = z.infer<typeof PriceSchema>;
+export type ItemValue = z.infer<typeof ItemValueSchema>;
+export type Item = Record<string, ItemValue>;
+export type ScrapeResponse = z.infer<typeof ScrapeResponseSchema>;

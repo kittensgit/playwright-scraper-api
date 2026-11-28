@@ -1,5 +1,5 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
-import { ScrapeRequestSchema } from '../schemas/scrape.schema.js';
+import { ScrapeRequestSchema, ScrapeResponseSchema } from '../schemas/scrape.schema.js';
 import type { ScrapeService } from '../services/scrape.service.js';
 
 export interface ScrapeRouteOptions {
@@ -7,7 +7,9 @@ export interface ScrapeRouteOptions {
 }
 
 export const scrapeRoute: FastifyPluginAsyncZod<ScrapeRouteOptions> = async (app, { scraper }) => {
-  app.post('/api/scrape', { schema: { body: ScrapeRequestSchema } }, async (request) => {
-    return scraper.scrape(request.body);
-  });
+  app.post(
+    '/api/scrape',
+    { schema: { body: ScrapeRequestSchema, response: { 200: ScrapeResponseSchema } } },
+    async (request) => scraper.scrape(request.body),
+  );
 };
