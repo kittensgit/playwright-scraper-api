@@ -4,8 +4,14 @@ import { ScrapeRequestSchema, ScrapeResponseSchema, type ScrapeRequest } from '.
 export const BOOKS_MAX_PAGE = 50;
 
 export const BooksQuerySchema = z.strictObject({
-  page: z.coerce.number().int().min(1).max(BOOKS_MAX_PAGE).default(1),
-  fresh: z.stringbool().default(false),
+  page: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(BOOKS_MAX_PAGE)
+    .default(1)
+    .describe(`Catalogue page, 1-${BOOKS_MAX_PAGE}.`),
+  fresh: z.stringbool().default(false).describe('Skip the cache and scrape again.'),
 });
 
 export const BooksResponseSchema = ScrapeResponseSchema.extend({
